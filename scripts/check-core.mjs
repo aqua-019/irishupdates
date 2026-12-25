@@ -1,0 +1,132 @@
+// The rules for data/updates.json, as one pure function with no dependencies.
+// checkUpdates(value, { now, bytes, newerThan, previous }) returns a list of problems. An empty list means the file is good.
+
+export const SCHEMA = 1;
+export const MAX_BYTES = 200000;
+
+// Links may only go to these hosts. A new host is added here by hand, on purpose.
+export const HOSTS = [
+  'arxiv.org', 'blog.google', 'ccs.getmonero.org', 'claude.com', 'cryptography-letter.ai', 'cyber.gouv.fr',
+  'gist.github.com', 'github.com', 'hexagonmath.org', 'libera.monerologs.net', 'magicgrants.org', 'monero.observer',
+  'mrelay.p2pool.observer', 'ncsc.gov.uk', 'openai.com', 'projectbullrun.org', 'repo.getmonero.org',
+  'reports.zksecurity.xyz', 'www.anthropic.com', 'www.bsi.bund.de', 'www.eff.org', 'www.getmonero.org',
+  'www.nist.gov', 'www.nsa.gov', 'www.whitehouse.gov',
+];
+
+const s = (max, min = 1) => ({ t: 'string', max, min });
+const oneOf = (...v) => ({ t: 'enum', v });
+const num = (min, max) => ({ t: 'number', min, max });
+const list = (of, min, max) => ({ t: 'list', of, min, max });
+const obj = (f) => ({ t: 'object', f });
+const nil = (of) => ({ t: 'null', of });
+const day = { t: 'day' }, time = { t: 'time' }, bool = { t: 'bool' }, link = { t: 'link' }, id = { t: 'id' };
+const links = list(link, 1, 4), someLinks = list(link, 0, 4);
+const tone = oneOf('done', 'lean', 'open');
+const point = obj({ text: s(320), links: someLinks });
+
+export const SHAPE = obj({
+  schema: num(SCHEMA, SCHEMA),
+  checkedAt: time,
+  fork: obj({ set: bool, date: nil(day), height: nil(num(3000000, 9999999)), label: s(40), text: s(240), points: list(point, 0, 8), href: link }),
+  head: obj({ title: list(s(80), 1, 5), lede: s(900) }),
+  brief: list(obj({ title: s(30), text: s(260) }), 4, 4),
+  stages: list(obj({ id, name: s(24), state: s(40), tone, text: s(200), to: oneOf('decisions', 'work', 'changes', 'when', 'curves'), links }), 5, 5),
+  story: list(obj({ on: day, label: s(24), title: s(50), text: s(320), links }), 8, 24),
+  decisions: list(obj({ id, state: tone, title: s(80), text: s(400), by: s(60), links }), 12, 50),
+  poll: obj({ on: day, href: link, columns: list(s(20), 4, 4), rows: list(obj({ id, text: s(140), votes: list(num(0, 200), 4, 4) }), 1, 10) }),
+  activation: list(obj({ who: s(30), month: num(0, 12), text: s(80) }), 0, 40),
+  targets: list(obj({ at: day, label: s(24), kind: oneOf('meeting', 'due', 'target', 'outside'), approx: bool, text: s(240), links }), 3, 30),
+  meetings: list(obj({ at: time, name: s(60), href: link }), 0, 6),
+  changes: list(obj({ id: oneOf('ring', 'curves', 'turnstile', 'addresses', 'seeds', 'fees', 'headers', 'relay', 'blocks', 'audits', 'postquantum'), name: s(50), state: s(40), tone, text: s(200), who: list(s(30), 1, 6), href: link, points: list(point, 1, 20) }), 11, 11),
+  strength: list(obj({ id, name: s(50), today: num(1, 256), next: num(1, 256), note: s(200, 0), links }), 2, 4),
+  compare: list(obj({ name: s(60), today: s(60), next: s(60), values: list(num(0, 100000), 2, 2), links }), 3, 12),
+  curves: list(obj({ name: s(40), value: s(80), text: s(200), links }), 5, 20),
+  prs: list(obj({ repo: { t: 'repo' }, number: num(1, 99999), title: s(90), state: oneOf('open', 'draft', 'merged', 'closed'), last: s(220) }), 10, 60),
+  milestone: obj({ closed: num(0, 9999), open: num(0, 9999), href: link }),
+  releases: list(obj({ id: oneOf('latest', 'next', 'fork', 'test'), name: s(40), value: s(30), text: s(200), links }), 4, 4),
+  repos: list(obj({ name: s(50), role: s(60), state: s(300), href: link, events: list(obj({ on: day, text: s(140), kind: oneOf('opened', 'merged', 'tagged', 'closed', 'comment') }), 0, 40) }), 4, 14),
+  channels: { t: 'map', max: 12, of: s(40) },
+  messages: list(obj({ at: time, channel: { t: 'channel' }, who: s(30), text: s(260), href: link }), 10, 120),
+  people: list(obj({ name: s(30), github: { t: 'handle' }, role: s(50), lead: bool, text: s(260), links }), 10, 50),
+  outside: list(obj({ on: day, who: s(60), kind: oneOf('agency', 'lab', 'paper', 'letter', 'browser'), text: s(300), links }), 4, 40),
+  ready: list(obj({ name: s(50), state: s(30), tone, text: s(200), on: day, links }), 3, 24),
+  funding: list(obj({ who: s(30), what: s(80), raised: num(0, 100000), goal: num(0, 100000), on: day, links }), 0, 20),
+  sources: list(obj({ name: s(40), text: s(60), href: link }), 3, 12),
+});
+
+const RE = {
+  id: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, day: /^20\d\d-\d\d-\d\d$/, time: /^20\d\d-\d\d-\d\dT\d\d:\d\d:00Z$/,
+  repo: /^[A-Za-z0-9][\w-]{0,38}\/[A-Za-z0-9][\w.-]{0,59}$/, handle: /^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))?$/,
+  // angle brackets, at-signs, backslashes, control characters, and invisible or direction-changing characters
+  bad: /[<>@\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/,
+};
+const realDay = (v) => RE.day.test(v) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
+const realTime = (v) => RE.time.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 19) + 'Z' === v;
+
+function linkProblem(v) {
+  if (typeof v !== 'string') return 'is not a link';
+  if (v.length > 300 || !/^https:\/\/[\x21-\x7e]+$/.test(v) || /["'<>\\^`{|}]/.test(v)) return 'is not a plain https link';
+  let u; try { u = new URL(v); } catch { return 'is not a link'; }
+  if (u.username || u.password || u.port) return 'has a login or a port in it';
+  if (!HOSTS.includes(u.hostname)) return 'goes to a host that is not on the list: ' + u.hostname;
+  return '';
+}
+
+function walk(rule, v, at, out) {
+  const bad = (m) => { if (out.length < 60) out.push(at + ' ' + m); };
+  switch (rule.t) {
+    case 'string': if (typeof v !== 'string') return bad('is not text'); if (v.length < rule.min || v.length > rule.max) bad('has ' + v.length + ' characters, allowed ' + rule.min + ' to ' + rule.max); if (v !== v.trim() && !/\.title\[\d\]$/.test(at)) bad('starts or ends with a space'); if (RE.bad.test(v)) bad('has a character that is not allowed'); if (/https?:\/\/|www\./i.test(v)) bad('has a web address in its text'); return;
+    case 'enum': if (!rule.v.includes(v)) bad('is not one of ' + rule.v.join(', ')); return;
+    case 'number': if (typeof v !== 'number' || !Number.isFinite(v) || v < rule.min || v > rule.max) bad('is not a number from ' + rule.min + ' to ' + rule.max); return;
+    case 'bool': if (typeof v !== 'boolean') bad('is not true or false'); return;
+    case 'null': if (v !== null) walk(rule.of, v, at, out); return;
+    case 'day': if (typeof v !== 'string' || !realDay(v)) bad('is not a day like 2026-12-25'); return;
+    case 'time': if (typeof v !== 'string' || !realTime(v)) bad('is not a time like 2026-12-25T11:33:00Z'); return;
+    case 'link': { const p = linkProblem(v); if (p) bad(p); return; }
+    case 'id': case 'repo': case 'handle': if (typeof v !== 'string' || !RE[rule.t].test(v)) bad('is not a valid ' + rule.t); return;
+    case 'channel': if (typeof v !== 'string') bad('is not a channel'); return;
+    case 'map': if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('is not a set of names'); if (Object.keys(v).length > rule.max) bad('has too many names'); for (const k of Object.keys(v)) { if (!RE.id.test(k)) bad('has a bad name'); walk(rule.of, v[k], at + '.' + k, out); } return;
+    case 'list': if (!Array.isArray(v)) return bad('is not a list'); if (v.length < rule.min || v.length > rule.max) bad('has ' + v.length + ' records, allowed ' + rule.min + ' to ' + rule.max); v.slice(0, rule.max).forEach((x, i) => walk(rule.of, x, at + '[' + i + ']', out)); return;
+    case 'object': if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('is not a record'); for (const k of Object.keys(rule.f)) if (!Object.hasOwn(v, k)) bad('has no ' + k); else walk(rule.f[k], v[k], at + '.' + k, out); for (const k of Object.keys(v)) if (!Object.hasOwn(rule.f, k)) bad('has an unknown key: ' + String(k).slice(0, 30)); return;
+  }
+}
+
+const count = (d) => Object.values(d).reduce((n, v) => n + (Array.isArray(v) ? v.length : 0), 0);
+
+export function checkUpdates(d, { now = Date.now(), bytes = 0, newerThan = '', previous = null } = {}) {
+  const out = [];
+  if (bytes > MAX_BYTES) out.push('the file has ' + bytes + ' bytes, allowed ' + MAX_BYTES);
+  walk(SHAPE, d, 'file', out);
+  if (out.length) return out;                       // the rules below need the right shape
+  const t = Date.parse(d.checkedAt), max = now + 10 * 60000;
+  if (t > max) out.push('checkedAt is in the future');
+  if (newerThan && !(t > Date.parse(newerThan))) out.push('checkedAt is not later than ' + newerThan);
+  if (previous && t < Date.parse(previous.checkedAt)) out.push('checkedAt is older than the last good version');
+  if (previous && count(d) < 0.7 * count(previous)) out.push('has ' + count(d) + ' records, far fewer than the last good version');
+  // a fork date needs a primary source, and never stands beside "not set"
+  if (!d.fork.set && (d.fork.date !== null || d.fork.height !== null)) out.push('fork has a date or height while set is false');
+  if (d.fork.set) { if (d.fork.date === null) out.push('fork is set without a date'); if (!/^https:\/\/(www\.getmonero\.org\/|github\.com\/monero-project\/monero\/)/.test(d.fork.href)) out.push('fork is set without a primary source'); }
+  const twice = (name, keys) => { const seen = new Set(); for (const k of keys) { if (seen.has(k)) out.push(name + ' has the same record twice: ' + k); seen.add(k); } };
+  for (const k of ['stages', 'decisions', 'changes', 'strength', 'releases']) twice(k, d[k].map((x) => x.id));
+  twice('prs', d.prs.map((x) => x.repo + '#' + x.number)); twice('people', d.people.map((x) => x.name)); twice('repos', d.repos.map((x) => x.name)); twice('ready', d.ready.map((x) => x.name));
+  const sorted = (name, days) => { for (let i = 1; i < days.length; i++) if (days[i] < days[i - 1]) { out.push(name + ' is not in order of time, see record ' + i); return; } };
+  sorted('story', d.story.map((x) => x.on)); sorted('targets', d.targets.map((x) => x.at)); sorted('meetings', d.meetings.map((x) => x.at)); sorted('messages', d.messages.map((x) => x.at)); sorted('outside', d.outside.map((x) => x.on));
+  for (const r of d.repos) sorted('events of ' + r.name, r.events.map((x) => x.on));
+  const past = (name, v) => { if (Date.parse(v) > max) out.push(name + ' is in the future: ' + v); };
+  d.messages.forEach((x) => { past('a message', x.at); if (!Object.hasOwn(d.channels, x.channel)) out.push('a message names an unknown channel: ' + x.channel); });
+  d.outside.forEach((x) => past('an outside statement', x.on)); d.story.forEach((x) => past('a story step', x.on)); d.repos.forEach((r) => r.events.forEach((x) => past('an event', x.on)));
+  d.funding.forEach((x) => { if (!(x.goal > 0)) out.push('funding for ' + x.who + ' has no goal'); });
+  return out;
+}
+
+// One record a line, so a day's change reads as a few lines.
+export function format(d) {
+  const one = (v) => JSON.stringify(v), keys = Object.keys(d);
+  return '{\n' + keys.map((k) => {
+    const v = d[k], end = k === keys[keys.length - 1] ? '\n' : ',\n';
+    if (k === 'changes') return '"changes": [\n' + v.map((c) => { const { points, ...rest } = c; return '  ' + one(rest).slice(0, -1) + ', "points": [\n' + points.map((p) => '    ' + one(p)).join(',\n') + '\n  ]}'; }).join(',\n') + '\n]' + end;
+    if (k === 'repos') return '"repos": [\n' + v.map((c) => { const { events, ...rest } = c; return '  ' + one(rest).slice(0, -1) + ', "events": [' + (events.length ? '\n' + events.map((p) => '    ' + one(p)).join(',\n') + '\n  ' : '') + ']}'; }).join(',\n') + '\n]' + end;
+    if (Array.isArray(v)) return one(k) + ': [' + (v.length ? '\n' + v.map((x) => '  ' + one(x)).join(',\n') + '\n' : '') + ']' + end;
+    return one(k) + ': ' + one(v) + end;
+  }).join('') + '}\n';
+}

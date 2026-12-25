@@ -1,0 +1,44 @@
+# irishupdates
+
+The facts behind the Updates page of [xmr.irish](https://xmr.irish): where Monero's next upgrade stands, with a source for every fact.
+
+Everything is in one file, [`data/updates.json`](data/updates.json). A daily check rewrites it. The site reads it every hour, checks it against the same rules, and keeps the last good version if anything is wrong.
+
+## What is in the file
+
+| Key | What it holds |
+| --- | --- |
+| `checkedAt` | The time of the newest check the file reflects, UTC |
+| `fork` | Whether a fork date is set, and what is known about the fork |
+| `head`, `brief`, `stages` | The top of the page: headline, four captions, five stages |
+| `story` | Dated steps, oldest first |
+| `decisions` | What is chosen (`done`), leaning (`lean`) and `open` |
+| `poll`, `activation` | The 9 December poll and its answers on timing |
+| `targets`, `meetings` | Dates ahead. `approx` marks a date someone voiced, placed roughly |
+| `changes` | Eleven parts of the upgrade, each with its facts and links |
+| `strength`, `compare`, `curves` | The numbers on the old and new curves |
+| `prs`, `milestone`, `releases`, `repos` | The code: pull requests, releases and what happened where |
+| `messages`, `channels` | Paraphrased developer messages, each with a link to the log |
+| `people` | Who is doing what, by public handle |
+| `outside` | Statements by agencies, labs, researchers and browsers |
+| `ready`, `funding` | Who is ready for the fork, and what is being funded |
+| `sources` | Where the facts come from |
+
+## Rules
+
+- Every fact has a link to where it was said or published. The few without one say what is missing.
+- Text is paraphrased, short and plain. No quotes from the channels.
+- No fork date or height unless a primary source states it. Dates people voiced are marked as their own estimates.
+- Our own counts and readings say so.
+- Handles only, as people sign in public.
+- Links go only to the hosts listed in `scripts/check-core.mjs`.
+
+## Check it
+
+Needs Node 20 or later, nothing to install.
+
+```
+node scripts/check.mjs                                   # check the file
+node scripts/check.mjs --newer-than 2026-12-25T14:20:00Z # and require a newer check
+node scripts/check.mjs --format                          # one record a line, then check
+```
