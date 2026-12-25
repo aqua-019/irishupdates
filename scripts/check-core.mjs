@@ -13,6 +13,13 @@ export const HOSTS = [
   'www.nist.gov', 'www.nsa.gov', 'www.whitehouse.gov',
 ];
 
+// At github.com and gist.github.com anybody can make a page, so links there, and the repositories in `prs`, may only
+// name these accounts. A new account is added here by hand, on purpose.
+export const ACCOUNTS = [
+  'anthropics', 'apple', 'ArticMine', 'cake-tech', 'jeffro256', 'monero-oxide', 'monero-project', 'plowsof',
+  'seraphis-migration', 'tevador', 'trailofbits', 'WeebDataHoarder',
+];
+
 const s = (max, min = 1) => ({ t: 'string', max, min });
 const oneOf = (...v) => ({ t: 'enum', v });
 const num = (min, max) => ({ t: 'number', min, max });
@@ -58,9 +65,9 @@ const RE = {
   id: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, day: /^20\d\d-\d\d-\d\d$/, time: /^20\d\d-\d\d-\d\dT\d\d:\d\d:00Z$/,
   repo: /^[A-Za-z0-9][\w-]{0,38}\/[A-Za-z0-9][\w.-]{0,59}$/, handle: /^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))?$/,
   // angle brackets, at-signs, backslashes, control characters, and invisible or direction-changing characters
-  bad: /[<>@\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/,
+  bad: /[<>@\\\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/,
 };
-const realDay = (v) => RE.day.test(v) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
+const realDay = (v) => RE.day.test(v) && Number.isFinite(Date.parse(v)) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
 const realTime = (v) => RE.time.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 19) + 'Z' === v;
 
 function linkProblem(v) {
@@ -69,6 +76,8 @@ function linkProblem(v) {
   let u; try { u = new URL(v); } catch { return 'is not a link'; }
   if (u.username || u.password || u.port) return 'has a login or a port in it';
   if (!HOSTS.includes(u.hostname)) return 'goes to a host that is not on the list: ' + u.hostname;
+  if (!v.startsWith('https://' + u.hostname + '/')) return 'is not written plainly';
+  if (/^(gist\.)?github\.com$/.test(u.hostname) && !ACCOUNTS.includes(u.pathname.split('/')[1])) return 'goes to a GitHub account that is not on the list: ' + u.pathname.split('/')[1];
   return '';
 }
 
@@ -83,7 +92,7 @@ function walk(rule, v, at, out) {
     case 'day': if (typeof v !== 'string' || !realDay(v)) bad('is not a day like 2026-12-25'); return;
     case 'time': if (typeof v !== 'string' || !realTime(v)) bad('is not a time like 2026-12-25T11:33:00Z'); return;
     case 'link': { const p = linkProblem(v); if (p) bad(p); return; }
-    case 'id': case 'repo': case 'handle': if (typeof v !== 'string' || !RE[rule.t].test(v)) bad('is not a valid ' + rule.t); return;
+    case 'id': case 'repo': case 'handle': if (typeof v !== 'string' || !RE[rule.t].test(v)) bad('is not a valid ' + rule.t); else if (rule.t === 'repo' && !ACCOUNTS.includes(v.split('/')[0])) bad('is at a GitHub account that is not on the list: ' + v.split('/')[0]); return;
     case 'channel': if (typeof v !== 'string') bad('is not a channel'); return;
     case 'map': if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('is not a set of names'); if (Object.keys(v).length > rule.max) bad('has too many names'); for (const k of Object.keys(v)) { if (!RE.id.test(k)) bad('has a bad name'); walk(rule.of, v[k], at + '.' + k, out); } return;
     case 'list': if (!Array.isArray(v)) return bad('is not a list'); if (v.length < rule.min || v.length > rule.max) bad('has ' + v.length + ' records, allowed ' + rule.min + ' to ' + rule.max); v.slice(0, rule.max).forEach((x, i) => walk(rule.of, x, at + '[' + i + ']', out)); return;
@@ -105,7 +114,7 @@ export function checkUpdates(d, { now = Date.now(), bytes = 0, newerThan = '', p
   if (previous && count(d) < 0.7 * count(previous)) out.push('has ' + count(d) + ' records, far fewer than the last good version');
   // a fork date needs a primary source, and never stands beside "not set"
   if (!d.fork.set && (d.fork.date !== null || d.fork.height !== null)) out.push('fork has a date or height while set is false');
-  if (d.fork.set) { if (d.fork.date === null) out.push('fork is set without a date'); if (!/^https:\/\/(www\.getmonero\.org\/|github\.com\/monero-project\/monero\/)/.test(d.fork.href)) out.push('fork is set without a primary source'); }
+  if (d.fork.set) { if (d.fork.date === null) out.push('fork is set without a date'); if (![d.fork.href, new URL(d.fork.href).href].every((to) => /^https:\/\/(www\.getmonero\.org\/|github\.com\/monero-project\/monero\/)/.test(to))) out.push('fork is set without a primary source'); }
   const twice = (name, keys) => { const seen = new Set(); for (const k of keys) { if (seen.has(k)) out.push(name + ' has the same record twice: ' + k); seen.add(k); } };
   for (const k of ['stages', 'decisions', 'changes', 'strength', 'releases']) twice(k, d[k].map((x) => x.id));
   twice('prs', d.prs.map((x) => x.repo + '#' + x.number)); twice('people', d.people.map((x) => x.name)); twice('repos', d.repos.map((x) => x.name)); twice('ready', d.ready.map((x) => x.name));

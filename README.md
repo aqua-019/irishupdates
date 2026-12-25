@@ -31,7 +31,7 @@ Everything is in one file, [`data/updates.json`](data/updates.json). A daily che
 - No fork date or height unless a primary source states it. Dates people voiced are marked as their own estimates.
 - Our own counts and readings say so.
 - Handles only, as people sign in public.
-- Links go only to the hosts listed in `scripts/check-core.mjs`.
+- Links go only to the hosts listed in `scripts/check-core.mjs`, and at GitHub only to the accounts listed there. A new host or account is added by hand. Until then a fact whose only source is elsewhere stays out, and the run says so.
 
 ## Check it
 
