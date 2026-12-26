@@ -252,7 +252,6 @@
   {"repo":"monero-project/monero","number":11788,"title":"Fuzzing for proof checks","state":"open","last":"selsta asked for a test case that passes."},
   {"repo":"monero-project/monero","number":11924,"title":"Spread transaction requests across peers","state":"open","last":"Cuts stuck transactions in plowsof’s test."},
   {"repo":"monero-project/monero","number":11925,"title":"Skip announcements a peer already made","state":"open","last":"Cuts announcement data by 41 to 44% in plowsof’s test."},
-  {"repo":"monero-oxide/monero-oxide","number":219,"title":"Known bug in a Rust curve library","state":"open","last":"A fix is requested. Leaving Ed25519 would remove the need."},
   {"repo":"monero-project/monero","number":11847,"title":"383-bit curve stubs in C","state":"closed","last":"The curve maths goes to Rust instead. Closed 14 Dec."},
   {"repo":"monero-project/monero","number":11877,"title":"Load-only wallet types","state":"merged","last":"Merged 21 Dec."},
   {"repo":"monero-project/monero","number":11735,"title":"Fix a use-after-free in the curve tree","state":"merged","last":"Merged 12 Dec."},

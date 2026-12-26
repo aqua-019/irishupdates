@@ -17,7 +17,7 @@ Everything is in one file, [`data/updates.json`](data/updates.json). A daily che
 | `targets`, `meetings` | Dates ahead. `approx` marks a date someone voiced, placed roughly |
 | `changes` | Eleven parts of the upgrade, each with its facts and links |
 | `strength`, `compare`, `curves` | The numbers on the old and new curves |
-| `prs`, `milestone`, `releases`, `repos` | The code: pull requests, releases and what happened where |
+| `prs`, `milestone`, `releases`, `repos` | The code: pull requests, releases and what happened where. `prs` holds pull requests only; an issue goes into `changes` or a repository's `state` |
 | `messages`, `channels` | Paraphrased developer messages, each with a link to the log |
 | `people` | Who is doing what, by public handle |
 | `outside` | Statements by agencies, labs, researchers and browsers |
