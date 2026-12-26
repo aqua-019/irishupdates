@@ -16,8 +16,8 @@ export const HOSTS = [
 // At github.com and gist.github.com anybody can make a page, so links there, and the repositories in `prs`, may only
 // name these accounts. A new account is added here by hand, on purpose.
 export const ACCOUNTS = [
-  'anthropics', 'apple', 'ArticMine', 'cake-tech', 'Cuprate', 'jeffro256', 'monero-oxide', 'monero-project', 'plowsof',
-  'seraphis-migration', 'tevador', 'trailofbits', 'WeebDataHoarder',
+  'anthropics', 'apple', 'ArticMine', 'brainchainz', 'cake-tech', 'Cuprate', 'deverickapollo', 'jeffro256', 'monero-oxide',
+  'monero-project', 'plowsof', 'SChernykh', 'seraphis-migration', 'tevador', 'trailofbits', 'WeebDataHoarder', 'xmrig',
 ];
 
 const s = (max, min = 1) => ({ t: 'string', max, min });
@@ -69,6 +69,11 @@ export const SHAPE = obj({
     parts: list(obj({ name: s(24), length: num(1, 1000), text: s(120) }), 0, 8),
     tiers: list(obj({ name: s(24), can: s(120), cannot: s(120, 0) }), 0, 8),
   }), 5, 5)),
+  versions: opt(list(obj({
+    id: oneOf('monero', 'p2pool', 'xmrig', 'monero-node', 'superbrain', 'superpay', 'monerospace', 'superstress', 'superatomic'),
+    name: s(30), value: s(16), on: day, note: s(120, 0), links,
+  }), 3, 12)),
+  sizes: opt(obj({ full: num(100, 5000), pruned: num(20, 2000), on: day, note: s(160, 0), links })),
 });
 
 export const RE = {
@@ -82,10 +87,25 @@ export const RE = {
   long: /\S{60,}|(?=[A-Za-z]*\d)[A-Za-z0-9]{26,}/,
   // what reads like the name of a website, and the files that only look like one. A text may name the hosts above
   site: /(?<![\p{L}\p{N}.-])[\p{L}\p{N}.-]*[\p{L}\p{N}-]\.\p{L}{2,}/gu, file: /\.(?:cpp|hpp|json|toml|yml|txt|cmake)$/i,
-  fork: /^(?:v\d{1,3}|Later)$/,
+  fork: /^(?:v\d{1,3}|Later)$/, version: /^\d+(?:\.\d+){1,3}$/,
 };
 const realDay = (v) => RE.day.test(v) && Number.isFinite(Date.parse(v)) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
 const realTime = (v) => RE.time.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 19) + 'Z' === v;
+
+// A link leads to a page to read, never to a file to save. At the hosts where anybody can leave a file only these pages count,
+// elsewhere the name at the end of the address decides.
+const PAGES = {
+  'github.com': /^\/[\w-]+(?:\/[\w.-]+(?:\/(?:issues|pulls|discussions|milestones|releases|tags|(?:issues|pull|discussions|milestone)\/\d+|commit\/[0-9a-f]{7,40}|releases\/(?:latest|tag\/[\w.+-]+)|(?:blob|tree)\/[\w.+/-]+))?)?\/?$/,
+  'gist.github.com': /^\/[\w-]+(?:\/[0-9a-f]{20,40})?\/?$/,
+  'repo.getmonero.org': /^\/[\w.-]+\/[\w.-]+(?:\/-\/(?:merge_requests|issues)\/\d+)?\/?$/,
+};
+const TO_READ = /\.(?:html?|md|pdf|txt)$/i, ENDING = /\.(?=[a-z\d]{1,12}$)\d*[a-z][a-z\d]*$/i, PAPER = /^\d{4}\.\d{4,5}(?:v\d+)?$/; // 2612.13694v1 is a paper
+function leadsToAPage(u) {
+  let path; try { path = decodeURIComponent(u.pathname); } catch { return false; }
+  if (PAGES[u.hostname]) return PAGES[u.hostname].test(path) && (!u.search || (u.hostname === 'gist.github.com' && /^\?permalink_comment_id=\d+$/.test(u.search)));
+  const name = path.split('/').filter(Boolean).at(-1) ?? '';
+  return !ENDING.test(name) || TO_READ.test(name) || PAPER.test(name);
+}
 
 function linkProblem(v) {
   if (typeof v !== 'string') return 'is not a link';
@@ -95,6 +115,7 @@ function linkProblem(v) {
   if (!HOSTS.includes(u.hostname)) return 'goes to a host that is not on the list: ' + u.hostname;
   if (!v.startsWith('https://' + u.hostname + '/')) return 'is not written plainly';
   if (/^(gist\.)?github\.com$/.test(u.hostname) && !ACCOUNTS.includes(u.pathname.split('/')[1])) return 'goes to a GitHub account that is not on the list: ' + u.pathname.split('/')[1];
+  if (!leadsToAPage(u)) return 'leads to a file and not to a page';
   return '';
 }
 
@@ -142,7 +163,7 @@ export function checkUpdates(d, { now = Date.now(), bytes = 0, newerThan = '', p
   // a list may get shorter, but not by more than half at once. Not asked of what goes by itself: messages, meetings, targets, funding, events
   const few = (name, old, list) => { if (old && list && list.length < 0.5 * old.length) out.push(name + ' has ' + list.length + ' records, less than half of the last good version'); };
   if (previous) {
-    for (const k of ['story', 'decisions', 'activation', 'strength', 'compare', 'curves', 'prs', 'repos', 'people', 'outside', 'ready', 'sources', 'phases']) few(k, previous[k], d[k]);
+    for (const k of ['story', 'decisions', 'activation', 'strength', 'compare', 'curves', 'prs', 'repos', 'people', 'outside', 'ready', 'sources', 'phases', 'versions']) few(k, previous[k], d[k]);
     few('fork.points', previous.fork.points, d.fork.points);
     for (const old of previous.changes) few('the points of ' + old.id, old.points, d.changes.find((x) => x.id === old.id)?.points ?? []);
     for (const old of previous.protocols ?? []) for (const k of ['figures', 'parts', 'tiers']) few(k + ' of ' + old.id, old[k], d.protocols?.find((x) => x.id === old.id)?.[k]);
@@ -152,6 +173,14 @@ export function checkUpdates(d, { now = Date.now(), bytes = 0, newerThan = '', p
   if (d.protocols) for (const p of d.protocols) for (const k of ['figures', 'parts', 'tiers']) twice(k + ' of ' + p.id + ' by name', p[k].map((x) => plain(x.name)));
   if (d.drawings) for (const k of ['addresses', 'audits']) twice(k, d.drawings[k].map((x) => plain(x.text)));
   if (d.curveText) twice('the names of the curves', d.curveText.names.map(plain));
+  const { versions = [], sizes } = d, checked = d.checkedAt.slice(0, 10);
+  twice('versions', versions.map((x) => x.id));
+  versions.forEach((x, i) => {
+    if (!RE.version.test(x.value)) out.push(`versions[${i}].value is not a version like 0.18.5.5`);
+    if (x.on > checked) out.push(`versions[${i}].on is after the check`);
+  });
+  if (sizes && sizes.pruned >= sizes.full) out.push('sizes.pruned is not smaller than sizes.full');
+  if (sizes && sizes.on > checked) out.push('sizes.on is after the check');
   // the date of the fork is told in more than one place, and they agree
   const next = d.phases?.find((x) => x.next), when = (...ids) => (d.protocols ?? []).filter((x) => ids.includes(x.id)).map((x) => x.when);
   if (d.fork.set && [d.fork.label, next?.state ?? '', ...when('fcmp')].some((x) => /no date/i.test(x))) out.push('a fork date is set beside "no date"');

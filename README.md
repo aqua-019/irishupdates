@@ -27,8 +27,10 @@ Everything is in one file, [`data/updates.json`](data/updates.json). A daily che
 | `curveText` | The sentences of the section on the curves, and the names of the three curves |
 | `drawings` | The words in two small drawings whose state changes: `addresses` and `audits` |
 | `protocols` | FCMP++, Seraphis, Jamtis, Carrot and Cuprate: where each stands now, its figures, and for the address schemes the parts of an address and the levels of wallet access |
+| `versions` | The current version of the programs that the site names, with the day of its release |
+| `sizes` | How much room the chain takes, whole and pruned, in GB |
 
-The last four came later. A file may do without them, but once one is there it stays.
+The last six came later. A file may do without them, but once one is there it stays.
 
 ## Rules
 
@@ -41,6 +43,7 @@ The last four came later. A file may do without them, but once one is there it s
 - While no fork date is set, the label of `fork`, the next fork in `phases` and the `when` of FCMP++, Seraphis, Jamtis and Carrot all begin with "no date set".
 - A list may get shorter, but not by more than half at once. This is not asked of messages, meetings, targets, funding and events, which go by themselves.
 - Links go only to the hosts listed in `scripts/check-core.mjs`, and at GitHub only to the accounts listed there. A new host or account is added by hand. Until then a fact whose only source is elsewhere stays out, and the run says so.
+- A link leads to a page to read, never to a file to save.
 
 ## Check it
 
