@@ -23,3 +23,4 @@
 
 This branch has nothing to do with the facts on `main`. It can go once the pages stand in the site's repository.
 - `V7-cards.zip`: the pictures of shared links, 1,200 by 630, one for each of 32 pages and 21 simulators, with their titles and lines (`app/scripts/heads.json`) and the script that makes them. For handoff -78.
+- `late/`: two pictures of the header when the live numbers are late, on a phone and on a wide screen. Approved on 26 Dec 2026, for -79.
