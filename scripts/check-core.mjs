@@ -19,6 +19,8 @@ export const ACCOUNTS = [
   'anthropics', 'apple', 'ArticMine', 'cake-tech', 'Cuprate', 'jeffro256', 'monero-oxide', 'monero-project', 'plowsof',
   'seraphis-migration', 'tevador', 'trailofbits', 'WeebDataHoarder',
 ];
+// websites that a text may name: these, and the hosts above
+const SITES = [...HOSTS, 'getmonero.org', 'themonerowallet.com'];
 
 const s = (max, min = 1) => ({ t: 'string', max, min });
 const oneOf = (...v) => ({ t: 'enum', v });
@@ -75,7 +77,11 @@ const RE = {
   id: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, day: /^20\d\d-\d\d-\d\d$/, time: /^20\d\d-\d\d-\d\dT\d\d:\d\d:00Z$/,
   repo: /^[A-Za-z0-9][\w-]{0,38}\/[A-Za-z0-9][\w.-]{0,59}$/, handle: /^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))?$/,
   // angle brackets, at-signs, backslashes, control characters, and invisible or direction-changing characters
-  bad: /[<>@\\\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/,
+  bad: /[<>@\\\p{Cc}\p{Cf}\p{Cs}\p{Default_Ignorable_Code_Point}\u2028\u2029\u2800\ufffc\ufffd]/u,
+  // plain text only: Latin letters and ordinary spaces, no loose accents, no wide forms
+  plain: /(?!\p{Script=Latin})\p{L}|[\p{M}\p{Nl}\u3000-\u303f\uff00-\uffef]|(?! )\p{Z}/u,
+  // what looks like the name of a website
+  site: /[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu,
 };
 const realDay = (v) => RE.day.test(v) && Number.isFinite(Date.parse(v)) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
 const realTime = (v) => RE.time.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 19) + 'Z' === v;
@@ -94,7 +100,7 @@ function linkProblem(v) {
 function walk(rule, v, at, out) {
   const bad = (m) => { if (out.length < 60) out.push(at + ' ' + m); };
   switch (rule.t) {
-    case 'string': if (typeof v !== 'string') return bad('is not text'); if (v.length < rule.min || v.length > rule.max) bad('has ' + v.length + ' characters, allowed ' + rule.min + ' to ' + rule.max); if (v !== v.trim() && !/\.title\[\d\]$/.test(at)) bad('starts or ends with a space'); if (RE.bad.test(v)) bad('has a character that is not allowed'); if (/https?:\/\/|www\./i.test(v)) bad('has a web address in its text'); return;
+    case 'string': if (typeof v !== 'string') return bad('is not text'); if (v.length < rule.min || v.length > rule.max) bad('has ' + v.length + ' characters, allowed ' + rule.min + ' to ' + rule.max); if (v !== v.trim() && !/\.title\[\d\]$/.test(at)) bad('starts or ends with a space'); if (RE.bad.test(v)) bad('has a character that is not allowed'); if (/https?:\/\/|www\./i.test(v)) bad('has a web address in its text'); if (/\S{60,}|[A-Za-z0-9]{26,}/.test(v)) bad('has a word that is too long'); if (RE.plain.test(v)) bad('has a letter or a space of another kind'); for (const [name] of v.matchAll(RE.site)) if (!SITES.includes(name.toLowerCase())) bad('names a website that is not on the list: ' + name); return;
     case 'enum': if (!rule.v.includes(v)) bad('is not one of ' + rule.v.join(', ')); return;
     case 'number': if (typeof v !== 'number' || !Number.isFinite(v) || v < rule.min || v > rule.max) bad('is not a number from ' + rule.min + ' to ' + rule.max); return;
     case 'bool': if (typeof v !== 'boolean') bad('is not true or false'); return;
@@ -124,13 +130,27 @@ export function checkUpdates(d, { now = Date.now(), bytes = 0, newerThan = '', p
   if (previous && count(d) < 0.7 * count(previous)) out.push('has ' + count(d) + ' records, far fewer than the last good version');
   // a fork date needs a primary source, and never stands beside "not set"
   if (!d.fork.set && (d.fork.date !== null || d.fork.height !== null)) out.push('fork has a date or height while set is false');
-  if (d.fork.set) { if (d.fork.date === null) out.push('fork is set without a date'); if (![d.fork.href, new URL(d.fork.href).href].every((to) => /^https:\/\/(www\.getmonero\.org\/|github\.com\/monero-project\/monero\/)/.test(to))) out.push('fork is set without a primary source'); }
+  if (d.fork.set) { if (d.fork.date === null) out.push('fork is set without a date'); if (![d.fork.href, new URL(d.fork.href).href].every((to) => /^https:\/\/(www\.getmonero\.org\/\d{4}\/|github\.com\/monero-project\/monero\/releases\/tag\/)/.test(to))) out.push('fork is set without a primary source'); }
+  const plain = (v) => v.normalize('NFKC').toLowerCase();
   const twice = (name, keys) => { const seen = new Set(); for (const k of keys) { if (seen.has(k)) out.push(name + ' has the same record twice: ' + k); seen.add(k); } };
   for (const k of ['stages', 'decisions', 'changes', 'strength', 'releases']) twice(k, d[k].map((x) => x.id));
   twice('prs', d.prs.map((x) => x.repo + '#' + x.number)); twice('people', d.people.map((x) => x.name)); twice('repos', d.repos.map((x) => x.name)); twice('ready', d.ready.map((x) => x.name));
+  for (const k of ['compare', 'curves']) twice(k, d[k].map((x) => plain(x.name)));
   // a key that a file may do without stays once it is there
   if (previous) for (const k of Object.keys(SHAPE.f)) if (Object.hasOwn(previous, k) && !Object.hasOwn(d, k)) out.push('has lost ' + k);
-  if (d.phases) { twice('phases', d.phases.map((x) => x.fork)); if (d.phases.filter((x) => x.next).length > 1) out.push('phases has more than one next fork'); }
+  // what is inside the four keys may get smaller, but not empty or less than half at once
+  for (const old of previous?.protocols ?? []) { const p = d.protocols?.find((x) => x.id === old.id); for (const k of ['figures', 'parts', 'tiers']) if (p && p[k].length < 0.5 * old[k].length) out.push('protocols has far fewer ' + k + ' than the last good version'); }
+  if (previous?.phases?.some((x) => x.next) && d.phases && !d.phases.some((x) => x.next)) out.push('phases has lost its next fork');
+  // and nothing in them has one name with two states
+  if (d.protocols) for (const p of d.protocols) for (const k of ['figures', 'parts', 'tiers']) twice(k + ' of ' + p.id + ' by name', p[k].map((x) => plain(x.name)));
+  if (d.drawings) for (const k of ['addresses', 'audits']) twice(k, d.drawings[k].map((x) => plain(x.text)));
+  if (d.curveText) twice('the names of the curves', d.curveText.names.map(plain));
+  // the date of the fork is told in three places, and they agree
+  const told = [d.fork.label, d.phases?.find((x) => x.next)?.state, d.protocols?.find((x) => x.id === 'fcmp')?.when].filter((x) => x !== undefined);
+  if (d.fork.set && told.some((x) => /no date/i.test(x))) out.push('a fork date is set beside "no date"');
+  if (!d.fork.set && !told.every((x) => /^no date set/i.test(x))) out.push('no fork date is set, and one of the three places does not begin with "no date set"');
+  if (d.phases && !d.phases.every((x) => /^(?:v\d{1,3}|Later)$/.test(x.fork))) out.push('phases has a fork that is not named like v17 or Later');
+  if (d.phases) { twice('phases', d.phases.map((x) => plain(x.fork))); if (d.phases.filter((x) => x.next).length > 1) out.push('phases has more than one next fork'); }
   if (d.protocols) { twice('protocols', d.protocols.map((x) => x.id)); for (const p of d.protocols) twice('figures of ' + p.id, p.figures.map((x) => x.id)); }
   const sorted = (name, days) => { for (let i = 1; i < days.length; i++) if (days[i] < days[i - 1]) { out.push(name + ' is not in order of time, see record ' + i); return; } };
   sorted('story', d.story.map((x) => x.on)); sorted('targets', d.targets.map((x) => x.at)); sorted('meetings', d.meetings.map((x) => x.at)); sorted('messages', d.messages.map((x) => x.at)); sorted('outside', d.outside.map((x) => x.on));
