@@ -5,4 +5,13 @@
 - 4,289,645 bytes
 - SHA-256 `78f047139895a5d635e5ec2369437930a08780b2f5b327275d65a51de4fde031`
 
+`legality-31/` holds four newer files of the Legality page, for -65: 31 places instead of 21, and the corrected words. They go over the files of the same name in `src/monero/`.
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `40-legal.js` | 9,953 | `fdf8677182828fe9337639c4c321290b19d0052df6ffc92e8953ae21452ea4c0` |
+| `41-legal-page.js` | 2,532 | `9fa1a993c362cb4f1ac2560f2dfd482db5a0cbe79acd629e3d58e2b3d7e6ef8d` |
+| `globe.json` | 104,002 | `8fc88133cfc66a7242b8c96811b8752e9d2a4b7079ecb5b5044fe00048938e2d` |
+| `page.html` | 20,772 | `b544db2627c35c4d2988fbdcaa81ea0c83a47e7d6349254020948732f058bec6` |
+
 This branch has nothing to do with the facts on `main`. It can go once the pages stand in the site's repository.
