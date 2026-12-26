@@ -43,7 +43,8 @@ The last six came later. A file may do without them, but once one is there it st
 - While no fork date is set, the label of `fork`, the next fork in `phases` and the `when` of FCMP++, Seraphis, Jamtis and Carrot all begin with "no date set".
 - A list may get shorter, but not by more than half at once. This is not asked of messages, meetings, targets, funding and events, which go by themselves.
 - Links go only to the hosts listed in `scripts/check-core.mjs`, and at GitHub only to the accounts listed there. A new host or account is added by hand. Until then a fact whose only source is elsewhere stays out, and the run says so.
-- A link leads to a page to read, never to a file to save.
+- A link leads to a page to read, never to a file to save. At hosts where anybody can leave something only some pages count: at `mrelay.p2pool.observer` a message and none of its files, at `repo.getmonero.org` the projects of `monero-project`. At `arxiv.org` and `hexagonmath.org` it is the paper itself, at `libera.monerologs.net` a channel or one of its days. A file that somebody posted in a channel is linked by the message that brought it.
+- No link has a question mark with something behind it, but for the link to a comment on a gist.
 
 ## Check it
 

@@ -92,19 +92,24 @@ export const RE = {
 const realDay = (v) => RE.day.test(v) && Number.isFinite(Date.parse(v)) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
 const realTime = (v) => RE.time.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 19) + 'Z' === v;
 
-// A link leads to a page to read, never to a file to save. At the hosts where anybody can leave a file only these pages count,
-// elsewhere the name at the end of the address decides.
+// A link leads to a page to read, never to a file to save. At the hosts where anybody can leave something, and at those that also
+// hand out files under plain names, only these pages count. Elsewhere the name at the end of the address decides.
 const PAGES = {
   'github.com': /^\/[\w-]+(?:\/[\w.-]+(?:\/(?:issues|pulls|discussions|milestones|releases|tags|(?:issues|pull|discussions|milestone)\/\d+|commit\/[0-9a-f]{7,40}|releases\/(?:latest|tag\/[\w.+-]+)|(?:blob|tree)\/[\w.+/-]+))?)?\/?$/,
   'gist.github.com': /^\/[\w-]+(?:\/[0-9a-f]{20,40})?\/?$/,
-  'repo.getmonero.org': /^\/[\w.-]+\/[\w.-]+(?:\/-\/(?:merge_requests|issues)\/\d+)?\/?$/,
+  'repo.getmonero.org': /^\/monero-project\/[\w.-]+(?:\/-\/(?:merge_requests|issues)\/\d+)?\/?$/, // anybody can open a project there
+  'mrelay.p2pool.observer': /^\/e\/[\w-]{8,64}\/?$/, // a message. Its files come from anybody
+  'libera.monerologs.net': /^\/(?:[\w-]+(?:\/20\d{6})?\/?)?$/, // a channel, or one day of it
+  'arxiv.org': /^\/(?:abs|html|pdf)\/\d{4}\.\d{4,5}(?:v\d+)?(?:\.pdf)?\/?$/,
+  'hexagonmath.org': /^\/(?:pdf\/)?\d{4}\.\d{4,5}(?:v\d+)?\/?$/,
 };
-const TO_READ = /\.(?:html?|md|pdf|txt)$/i, ENDING = /\.(?=[a-z\d]{1,12}$)\d*[a-z][a-z\d]*$/i, PAPER = /^\d{4}\.\d{4,5}(?:v\d+)?$/; // 2612.13694v1 is a paper
+const TO_READ = /\.(?:html?|pdf|txt)$/i, ENDING = /\.(?=[a-z\d]{1,12}$)\d*[a-z][a-z\d]*$/i; // with a letter in it: 0.18.5.1 has none
 function leadsToAPage(u) {
   let path; try { path = decodeURIComponent(u.pathname); } catch { return false; }
-  if (PAGES[u.hostname]) return PAGES[u.hostname].test(path) && (!u.search || (u.hostname === 'gist.github.com' && /^\?permalink_comment_id=\d+$/.test(u.search)));
+  if (u.search && !(u.hostname === 'gist.github.com' && /^\?permalink_comment_id=\d+$/.test(u.search))) return false;
+  if (PAGES[u.hostname]) return PAGES[u.hostname].test(path);
   const name = path.split('/').filter(Boolean).at(-1) ?? '';
-  return !ENDING.test(name) || TO_READ.test(name) || PAPER.test(name);
+  return !ENDING.test(name) || TO_READ.test(name);
 }
 
 function linkProblem(v) {
