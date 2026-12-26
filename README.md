@@ -28,7 +28,7 @@ Everything is in one file, [`data/updates.json`](data/updates.json). A daily che
 | `drawings` | The words in two small drawings whose state changes: `addresses` and `audits` |
 | `protocols` | FCMP++, Seraphis, Jamtis, Carrot and Cuprate: where each stands now, its figures, and for the address schemes the parts of an address and the levels of wallet access |
 
-The last four came later. A file may do without them, but once one is there it stays, and its lists may not shrink to less than half at once.
+The last four came later. A file may do without them, but once one is there it stays.
 
 ## Rules
 
@@ -37,8 +37,9 @@ The last four came later. A file may do without them, but once one is there it s
 - No fork date or height unless a primary source states it. Dates people voiced are marked as their own estimates.
 - Our own counts and readings say so.
 - Handles only, as people sign in public.
-- Text is plain: Latin letters, no addresses to pay to, and no names of websites but those listed in `scripts/check-core.mjs`.
-- While no fork date is set, the label of `fork`, the next fork in `phases` and the `when` of FCMP++ all begin with "no date set". Once one is set, none of them says so.
+- Text is plain: Latin letters, no addresses to pay to, and no names of websites but the hosts listed in `scripts/check-core.mjs`.
+- While no fork date is set, the label of `fork`, the next fork in `phases` and the `when` of FCMP++, Seraphis, Jamtis and Carrot all begin with "no date set".
+- A list may get shorter, but not by more than half at once. This is not asked of messages, meetings, targets, funding and events, which go by themselves.
 - Links go only to the hosts listed in `scripts/check-core.mjs`, and at GitHub only to the accounts listed there. A new host or account is added by hand. Until then a fact whose only source is elsewhere stays out, and the run says so.
 
 ## Check it
