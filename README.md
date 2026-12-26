@@ -22,3 +22,4 @@
 - SHA-256 `caf647dd800f6bba0058e337188deb440ecad467537e6c4ef43a59f201c32223`
 
 This branch has nothing to do with the facts on `main`. It can go once the pages stand in the site's repository.
+- `V7-cards.zip`: the pictures of shared links, 1,200 by 630, one for each of 32 pages and 21 simulators, with their titles and lines (`app/scripts/heads.json`) and the script that makes them. For handoff -78.
