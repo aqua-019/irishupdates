@@ -23,6 +23,12 @@ Everything is in one file, [`data/updates.json`](data/updates.json). A daily che
 | `outside` | Statements by agencies, labs, researchers and browsers |
 | `ready`, `funding` | Who is ready for the fork, and what is being funded |
 | `sources` | Where the facts come from |
+| `phases` | The hard forks in order, what each brings, and which one is next |
+| `curveText` | The sentences of the section on the curves, and the names of the three curves |
+| `drawings` | The words in two small drawings whose state changes: `addresses` and `audits` |
+| `protocols` | FCMP++, Seraphis, Jamtis, Carrot and Cuprate: where each stands now, its figures, and for the address schemes the parts of an address and the levels of wallet access |
+
+The last four came later. A file may do without them, but once one is there it stays.
 
 ## Rules
 

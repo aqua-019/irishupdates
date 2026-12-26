@@ -6,7 +6,7 @@ export const MAX_BYTES = 200000;
 
 // Links may only go to these hosts. A new host is added here by hand, on purpose.
 export const HOSTS = [
-  'arxiv.org', 'blog.google', 'ccs.getmonero.org', 'claude.com', 'cryptography-letter.ai', 'cyber.gouv.fr',
+  'arxiv.org', 'blog.google', 'ccs.getmonero.org', 'claude.com', 'cryptography-letter.ai', 'cuprate.org', 'cyber.gouv.fr',
   'gist.github.com', 'github.com', 'hexagonmath.org', 'libera.monerologs.net', 'magicgrants.org', 'monero.observer',
   'mrelay.p2pool.observer', 'ncsc.gov.uk', 'openai.com', 'projectbullrun.org', 'repo.getmonero.org',
   'reports.zksecurity.xyz', 'www.anthropic.com', 'www.bsi.bund.de', 'www.eff.org', 'www.getmonero.org',
@@ -16,7 +16,7 @@ export const HOSTS = [
 // At github.com and gist.github.com anybody can make a page, so links there, and the repositories in `prs`, may only
 // name these accounts. A new account is added here by hand, on purpose.
 export const ACCOUNTS = [
-  'anthropics', 'apple', 'ArticMine', 'cake-tech', 'jeffro256', 'monero-oxide', 'monero-project', 'plowsof',
+  'anthropics', 'apple', 'ArticMine', 'cake-tech', 'Cuprate', 'jeffro256', 'monero-oxide', 'monero-project', 'plowsof',
   'seraphis-migration', 'tevador', 'trailofbits', 'WeebDataHoarder',
 ];
 
@@ -26,6 +26,7 @@ const num = (min, max) => ({ t: 'number', min, max });
 const list = (of, min, max) => ({ t: 'list', of, min, max });
 const obj = (f) => ({ t: 'object', f });
 const nil = (of) => ({ t: 'null', of });
+const opt = (of) => ({ ...of, opt: true });          // a key that a file may do without
 const day = { t: 'day' }, time = { t: 'time' }, bool = { t: 'bool' }, link = { t: 'link' }, id = { t: 'id' };
 const links = list(link, 1, 4), someLinks = list(link, 0, 4);
 const tone = oneOf('done', 'lean', 'open');
@@ -59,6 +60,15 @@ export const SHAPE = obj({
   ready: list(obj({ name: s(50), state: s(30), tone, text: s(200), on: day, links }), 3, 24),
   funding: list(obj({ who: s(30), what: s(80), raised: num(0, 100000), goal: num(0, 100000), on: day, links }), 0, 20),
   sources: list(obj({ name: s(40), text: s(60), href: link }), 3, 12),
+  phases: opt(list(obj({ fork: s(12), brings: s(60), state: s(30), next: bool, links }), 3, 6)),
+  curveText: opt(obj({ lede: s(240), cost: s(160), pair: s(300), note: s(200, 0), names: list(s(20), 3, 3), links })),
+  drawings: opt(obj({ addresses: list(obj({ text: s(16), tone }), 2, 3), audits: list(obj({ text: s(12), tone }), 3, 6) })),
+  protocols: opt(list(obj({
+    id: oneOf('fcmp', 'seraphis', 'jamtis', 'carrot', 'cuprate'), state: s(40), tone, when: s(50), line: s(90), now: s(500), links,
+    figures: list(obj({ id, name: s(40), value: s(40), note: s(120, 0), links }), 0, 20),
+    parts: list(obj({ name: s(24), length: num(1, 1000), text: s(120) }), 0, 8),
+    tiers: list(obj({ name: s(24), can: s(120), cannot: s(120, 0) }), 0, 8),
+  }), 5, 5)),
 });
 
 const RE = {
@@ -96,7 +106,7 @@ function walk(rule, v, at, out) {
     case 'channel': if (typeof v !== 'string') bad('is not a channel'); return;
     case 'map': if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('is not a set of names'); if (Object.keys(v).length > rule.max) bad('has too many names'); for (const k of Object.keys(v)) { if (!RE.id.test(k)) bad('has a bad name'); walk(rule.of, v[k], at + '.' + k, out); } return;
     case 'list': if (!Array.isArray(v)) return bad('is not a list'); if (v.length < rule.min || v.length > rule.max) bad('has ' + v.length + ' records, allowed ' + rule.min + ' to ' + rule.max); v.slice(0, rule.max).forEach((x, i) => walk(rule.of, x, at + '[' + i + ']', out)); return;
-    case 'object': if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('is not a record'); for (const k of Object.keys(rule.f)) if (!Object.hasOwn(v, k)) bad('has no ' + k); else walk(rule.f[k], v[k], at + '.' + k, out); for (const k of Object.keys(v)) if (!Object.hasOwn(rule.f, k)) bad('has an unknown key: ' + String(k).slice(0, 30)); return;
+    case 'object': if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('is not a record'); for (const k of Object.keys(rule.f)) if (Object.hasOwn(v, k)) walk(rule.f[k], v[k], at + '.' + k, out); else if (!rule.f[k].opt) bad('has no ' + k); for (const k of Object.keys(v)) if (!Object.hasOwn(rule.f, k)) bad('has an unknown key: ' + String(k).slice(0, 30)); return;
   }
 }
 
@@ -118,6 +128,10 @@ export function checkUpdates(d, { now = Date.now(), bytes = 0, newerThan = '', p
   const twice = (name, keys) => { const seen = new Set(); for (const k of keys) { if (seen.has(k)) out.push(name + ' has the same record twice: ' + k); seen.add(k); } };
   for (const k of ['stages', 'decisions', 'changes', 'strength', 'releases']) twice(k, d[k].map((x) => x.id));
   twice('prs', d.prs.map((x) => x.repo + '#' + x.number)); twice('people', d.people.map((x) => x.name)); twice('repos', d.repos.map((x) => x.name)); twice('ready', d.ready.map((x) => x.name));
+  // a key that a file may do without stays once it is there
+  if (previous) for (const k of Object.keys(SHAPE.f)) if (Object.hasOwn(previous, k) && !Object.hasOwn(d, k)) out.push('has lost ' + k);
+  if (d.phases) { twice('phases', d.phases.map((x) => x.fork)); if (d.phases.filter((x) => x.next).length > 1) out.push('phases has more than one next fork'); }
+  if (d.protocols) { twice('protocols', d.protocols.map((x) => x.id)); for (const p of d.protocols) twice('figures of ' + p.id, p.figures.map((x) => x.id)); }
   const sorted = (name, days) => { for (let i = 1; i < days.length; i++) if (days[i] < days[i - 1]) { out.push(name + ' is not in order of time, see record ' + i); return; } };
   sorted('story', d.story.map((x) => x.on)); sorted('targets', d.targets.map((x) => x.at)); sorted('meetings', d.meetings.map((x) => x.at)); sorted('messages', d.messages.map((x) => x.at)); sorted('outside', d.outside.map((x) => x.on));
   for (const r of d.repos) sorted('events of ' + r.name, r.events.map((x) => x.on));
@@ -135,6 +149,7 @@ export function format(d) {
     const v = d[k], end = k === keys[keys.length - 1] ? '\n' : ',\n';
     if (k === 'changes') return '"changes": [\n' + v.map((c) => { const { points, ...rest } = c; return '  ' + one(rest).slice(0, -1) + ', "points": [\n' + points.map((p) => '    ' + one(p)).join(',\n') + '\n  ]}'; }).join(',\n') + '\n]' + end;
     if (k === 'repos') return '"repos": [\n' + v.map((c) => { const { events, ...rest } = c; return '  ' + one(rest).slice(0, -1) + ', "events": [' + (events.length ? '\n' + events.map((p) => '    ' + one(p)).join(',\n') + '\n  ' : '') + ']}'; }).join(',\n') + '\n]' + end;
+    if (k === 'protocols') return '"protocols": [\n' + v.map((c) => { const { figures, ...rest } = c; return '  ' + one(rest).slice(0, -1) + ', "figures": [' + (figures.length ? '\n' + figures.map((p) => '    ' + one(p)).join(',\n') + '\n  ' : '') + ']}'; }).join(',\n') + '\n]' + end;
     if (Array.isArray(v)) return one(k) + ': [' + (v.length ? '\n' + v.map((x) => '  ' + one(x)).join(',\n') + '\n' : '') + ']' + end;
     return one(k) + ': ' + one(v) + end;
   }).join('') + '}\n';
