@@ -14,4 +14,6 @@
 | `globe.json` | 104,002 | `8fc88133cfc66a7242b8c96811b8752e9d2a4b7079ecb5b5044fe00048938e2d` |
 | `page.html` | 20,772 | `b544db2627c35c4d2988fbdcaa81ea0c83a47e7d6349254020948732f058bec6` |
 
+`peers/peer-xmrhub.webp` is XMRHUB's site since its relaunch, for -61. It goes over the picture of the same name in `img/`. 29,330 bytes, SHA-256 `151240650540c285773d2af0fada9d48e098319f9e02fe9b6b04d2134f9d1898`.
+
 This branch has nothing to do with the facts on `main`. It can go once the pages stand in the site's repository.
