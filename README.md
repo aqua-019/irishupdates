@@ -16,4 +16,9 @@
 
 `peers/peer-xmrhub.webp` is XMRHUB's site since its relaunch, for -61. It goes over the picture of the same name in `img/`. 29,330 bytes, SHA-256 `151240650540c285773d2af0fada9d48e098319f9e02fe9b6b04d2134f9d1898`.
 
+`V7-sims.zip` holds the 20 other simulators with their sources, approved on 26 Dec 2026, for -68. 34 files that go over the ones of `V7-pages.zip`: 27 new ones in `src/sims/`, and seven that now know them.
+
+- 134,666 bytes
+- SHA-256 `caf647dd800f6bba0058e337188deb440ecad467537e6c4ef43a59f201c32223`
+
 This branch has nothing to do with the facts on `main`. It can go once the pages stand in the site's repository.
