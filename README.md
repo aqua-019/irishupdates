@@ -24,3 +24,4 @@
 This branch has nothing to do with the facts on `main`. It can go once the pages stand in the site's repository.
 - `V7-cards.zip`: the pictures of shared links, 1,200 by 630, one for each of 32 pages and 21 simulators, with their titles and lines (`app/scripts/heads.json`) and the script that makes them. For handoff -78.
 - `late/`: two pictures of the header when the live numbers are late, on a phone and on a wide screen. Approved on 26 Dec 2026, for -79.
+- `home-timeline/`: the river that takes the place of the small timeline on Home. One page that draws itself at every width from 320 px on, and the two pictures that were approved on 27 Dec 2026, on a wide screen and on a phone. The page has 16229 bytes, SHA-256 `780ce7d5b8553f02769c7ac2bc4458a5fb924375a5b6677b3f4898a498f26f63`. For handoff -84.
