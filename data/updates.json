@@ -494,7 +494,7 @@
 "versions": [
   {"id":"monero","name":"Monero","value":"0.18.5.5","on":"2026-12-07","note":"Recommended for everybody.","links":["https://github.com/monero-project/monero/releases/tag/v0.18.5.5"]},
   {"id":"p2pool","name":"P2Pool","value":"4.19","on":"2026-12-26","note":"","links":["https://github.com/SChernykh/p2pool/releases/tag/v4.19"]},
-  {"id":"xmrig","name":"XMRig","value":"6.27.0","on":"2026-11-22","note":"","links":["https://github.com/xmrig/xmrig/releases/tag/v6.27.0"]},
+  {"id":"xmrig","name":"XMRig","value":"6.27.0","on":"2026-11-23","note":"","links":["https://github.com/xmrig/xmrig/releases/tag/v6.27.0"]},
   {"id":"superbrain","name":"Superbrain","value":"1.6.1","on":"2026-11-25","note":"","links":["https://github.com/brainchainz/Monero-Superbrain/blob/main/brainchainz-monero-superbrain/umbrel-app.yml"]},
   {"id":"superpay","name":"SuperPay","value":"1.3.1","on":"2026-11-04","note":"","links":["https://github.com/brainchainz/Monero-Superbrain/blob/main/brainchainz-monero-superpay/umbrel-app.yml"]},
   {"id":"monerospace","name":"MoneroSpace","value":"1.0.15","on":"2026-11-07","note":"","links":["https://github.com/brainchainz/Monero-Superbrain/blob/main/brainchainz-monero-space/umbrel-app.yml"]},
