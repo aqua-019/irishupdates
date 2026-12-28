@@ -1471,7 +1471,7 @@ diff --git a/app/verify-mm-cells.mjs b/app/verify-mm-cells.mjs
 +    if (mode === this.LINES) { let far = 0; for (let i = 0; i < n * 6; i += 12) far += last[i + 6] - last[i]; Object.assign(now, { n: n / 2, far: far / (n / 2) }); }
 +    if (mode === this.POINTS) now.lights = n;
 +    const r = window.__undrawn ? undefined : drawArrays.apply(this, arguments);
-+    if (mode === this.TRIANGLES && this.getParameter(this.FRAMEBUFFER_BINDING) === null) { all.push(now); now = { n: 0, far: 0, lights: 0 }; }
++    if (mode === this.TRIANGLES && this.getParameter(this.FRAMEBUFFER_BINDING) === null) { all.push({ ...now, t: Number(document.timeline.currentTime) }); now = { n: 0, far: 0, lights: 0 }; }
 +    return r;
 +  };
 +};
@@ -1510,8 +1510,8 @@ diff --git a/app/verify-mm-cells.mjs b/app/verify-mm-cells.mjs
 +})), moving(async ({ ok, same }) => {
 +  const w = world({ rows: poolOf(43, 20_000) }), { ctx, page } = await storm(w);
 +  await ready(page); await page.waitForSelector(STORM);
-+  /** How far a streak goes in a second. */
-+  const pace = async () => { const l = await next(page, 40); return halfway(l.map((p) => p.far)) * 60; };
++  /** How far a streak goes in a second. One picture takes it on by 0.05 s at the most. */
++  const pace = async () => { const l = await next(page, 41); return halfway(l.slice(1).map((p, i) => (p.far * 1000) / Math.min(50, p.t - l[i].t))); };
 +  await due20(page, 43); await page.waitForTimeout(1_500); const slow = await pace(), before = await page.evaluate(() => Math.max(...window.__gale.map((p) => p.lights)));
 +  w.rows = poolOf(43, 900_000); await page.waitForTimeout(4_000); const fast = await pace();
 +  ok(fast > 4 * slow && slow > 5, `a median fee of 900,000 blows more than four times as fast as one of 20,000 (${Math.round(fast)} and ${Math.round(slow)} px a second)`);
