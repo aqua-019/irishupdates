@@ -37,7 +37,7 @@ Three mockups for the small release after V7, approved by Aqua on 28 Dec 2026, f
 | `home-code/home-code.html` | 22,486 | `a966b7e9533f29d40a31287f0eddd017e925cfabe58c515e51e118d00c03cb76` |
 | `fee-storm/storm.js` | 21,695 | `001bb5830c2c9b57e85a6643f66485e695ca1c724d27b4ee070cab2db79e0c48` |
 | `fee-storm/fee-storm.html` | 29,855 | `4268b95cc98fa2651e7b5863764c6cd4ddb80a60538dca182fd016133c76a85f` |
-| `fee-storm/r2.patch` | 104,125 | `e46336fdbfc2e4bf2279f61820de4ea397790ddfd0bcf627450eb9a7ba090cfa` |
+| `fee-storm/r2.patch` | 104,125 | `5abbd57931acf05f586203f5a8aab6bc99800c32ed377e6689cbb356fc234b61` |
 | `peers-galaxies/data.js` | 8,271 | `8e14b4dee733411a2293de30d9d82f5832bdb13ad8e9e0236ea990e410849b75` |
 | `peers-galaxies/scene.js` | 40,030 | `f4aac838f20c0c93248952186f6ffd66c75bf9068628dd1f647f8f928082a3b3` |
 | `peers-galaxies/peers-galaxies.html` | 61,944 | `9f37bb5cdd249c2f5b8a22109ab9b9df29214fc47e4fec66cf3a8a9f4c2a6026` |

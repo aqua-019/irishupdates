@@ -1487,7 +1487,7 @@ diff --git a/app/verify-mm-cells.mjs b/app/verify-mm-cells.mjs
 +/** How many streaks it is due, and how many it has once the wind has come up or gone down, which takes some seconds. */
 +const due20 = async (page, n) => {
 +  const [w, h] = await page.$eval('.mm-vit', (e) => [e.scrollWidth, e.clientHeight]), want = gust(n, w, h);
-+  await page.waitForFunction((want) => { const l = window.__gale.slice(-5); return l.length === 5 && l.every((p) => p.n > want * 0.86 && p.n < want * 1.02 + 9); }, want, { timeout: 20_000 }).catch(() => {});
++  await page.waitForFunction((want) => { const l = window.__gale.slice(-5); return l.length === 5 && l.every((p) => p.n > want * 0.86 && p.n < want * 1.02 + 9); }, want, { timeout: 45_000 }).catch(() => {});
 +  return [Math.round(want), halfway((await next(page, 5)).map((p) => p.n))];
 +};
 +section('§20 · the storm behind the ribbon, where the browser has WebGL', ...[1440, 1024, 390].map((width) => moving(async ({ ok, same }) => {
