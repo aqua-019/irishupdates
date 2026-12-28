@@ -42,3 +42,4 @@ Three mockups for the small release after V7, approved by Aqua on 28 Dec 2026, f
 | `peers-galaxies/scene.js` | 40,030 | `f4aac838f20c0c93248952186f6ffd66c75bf9068628dd1f647f8f928082a3b3` |
 | `peers-galaxies/peers-galaxies.html` | 61,944 | `9f37bb5cdd249c2f5b8a22109ab9b9df29214fc47e4fec66cf3a8a9f4c2a6026` |
 | `peers-galaxies/r3.patch` | 799,350 | `a48f8d3473e8f1c901202afdfc66d88d33972a24e0fc33309d6780e86804abc7` |
+| `peers-galaxies/r3-focus.patch` | 3,058 | `5958f15f3bb9d6f3f581a9b83c92f9afa111ccab5e9c8437ffa2e80e47e19d75` |

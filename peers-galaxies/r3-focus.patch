@@ -1,0 +1,50 @@
+diff --git a/app/src/v7/peers/page.tsx b/app/src/v7/peers/page.tsx
+index 431d9cc..d8ff00e 100644
+--- a/app/src/v7/peers/page.tsx
++++ b/app/src/v7/peers/page.tsx
+@@ -51,6 +51,9 @@ function Picture({ id }: { id: PeerId }) {
+   return p ? <figure className="cap"><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" /><figcaption>{p.is}{p.on && <> <Day on={p.on} /></>}</figcaption></figure> : <div className="cap" />;
+ }
+ 
++/** Nobody has the focus: it is on the page as a whole, as after a click on the picture itself. */
++const adrift = () => { const at = document.activeElement; return !at || at === document.body || at.id === "main"; };
++
+ export default function Peers() {
+   // the galaxy is part of the address, so that it can be shared and the way back closes it. A planet has none
+   const [picked, setPicked] = useUrlState<PeerId | "">({ key: "p", values: IDS, fallback: "", clearAtFallback: true });
+@@ -79,7 +82,7 @@ export default function Peers() {
+   React.useEffect(() => {
+     const from = opener.current;
+     if (k < 0) {
+-      if (document.activeElement === document.body) { from?.focus(); if (from !== document.activeElement) back.current = from; }
++      if (adrift()) { from?.focus(); if (from !== document.activeElement) back.current = from; }
+       opener.current = null; stepped.current = false;
+       return;
+     }
+@@ -142,8 +145,8 @@ export default function Peers() {
+     for (let n = 0; n < 7; n++) hang(moons.current[n], `p${n}`, 1.05, h.peer, n);
+     h.spots = spots;
+     if (back.current && !back.current.hasAttribute("data-off")) {
+-      if (document.activeElement === document.body) back.current.focus({ preventScroll: true });
+-      if (document.activeElement !== document.body) back.current = null;
++      if (adrift()) back.current.focus({ preventScroll: true });
++      if (!adrift()) back.current = null;
+     }
+     if (h.moving !== v.moving) { h.moving = v.moving; setLive(v.moving); }
+   }, []);
+diff --git a/app/verify-p-peers.mjs b/app/verify-p-peers.mjs
+index e4b4294..7ecae99 100644
+--- a/app/verify-p-peers.mjs
++++ b/app/verify-p-peers.mjs
+@@ -239,9 +239,9 @@ try {
+         if (++k < 20) requestAnimationFrame(look); else done([...out]);
+       })();
+     }), [PAGE]);
+-    // a planet goes on round its galaxy, so it is clicked where it is now
++    // the planet itself, right over its name: such a click leaves the focus with nobody, and the way back has to find it all the same
+     const spot = await moon.boundingBox();
+-    await p.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
++    await p.mouse.click(spot.x + spot.width / 2, spot.y - 8);
+     const on = await heading('Ripley wallet'), page_ = await p.$eval(`${PAGE} [data-panel]`, (e) => [e.querySelector('a').getAttribute('href'), e.querySelector('button').textContent].join(' · '));
+     R.ok(on && page_ === 'https://kyc.rip/wallet · Back to kyc.rip', `a click on a planet flies on to it, with its words, its page and the way back (${page_})`);
+     await p.waitForTimeout(2500);   // until it is there
