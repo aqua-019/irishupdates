@@ -25,3 +25,18 @@ This branch has nothing to do with the facts on `main`. It can go once the pages
 - `V7-cards.zip`: the pictures of shared links, 1,200 by 630, one for each of 32 pages and 21 simulators, with their titles and lines (`app/scripts/heads.json`) and the script that makes them. For handoff -78.
 - `late/`: two pictures of the header when the live numbers are late, on a phone and on a wide screen. Approved on 26 Dec 2026, for -79.
 - `home-timeline/`: the river that takes the place of the small timeline on Home. One page that draws itself at every width from 320 px on, and the two pictures that were approved on 27 Dec 2026, on a wide screen and on a phone. The page has 16229 bytes, SHA-256 `780ce7d5b8553f02769c7ac2bc4458a5fb924375a5b6677b3f4898a498f26f63`. For handoff -84.
+
+Three mockups for the small release after V7, approved by Aqua on 28 Dec 2026, for -86 and -87. Each is one page that opens by itself and asks no other server for anything.
+
+- `home-code/`: the card of the code on Home, in the place of the column "Codebase". Two pictures: beside "Community" at 1,440 px, and on a phone.
+- `fee-storm/`: the storm behind the ribbon of the mempool. `desktop.jpg` shows it in the real page with the pool at 17, 43, 111 and 390 % of one block, and the moment of a new block; `phone.jpg` at 390 px. `storm.js` is the storm, `ribbon.css` what changes in the ribbon's sheet, and `node build.mjs` puts them into the page.
+- `peers-galaxies/`: Peers as nine galaxies. `scene.js` draws, `data.js` has the words and the address of every planet, `page.html` and `page.js` are the frame, the names and the hands, and `node build.mjs` puts them into the page. Four pictures: all nine, one galaxy, one planet, a phone.
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `home-code/home-code.html` | 22,486 | `a966b7e9533f29d40a31287f0eddd017e925cfabe58c515e51e118d00c03cb76` |
+| `fee-storm/storm.js` | 19,017 | `c3922460d8dac4dbd35bbbb88316add6a22f8b0d726bc277f19e8ff6cf1efff7` |
+| `fee-storm/fee-storm.html` | 27,177 | `c61f1e5c5b8c2145ef0fdfc8183b81b8df112d50c79908e1d9b7f5f3c5b52fb4` |
+| `peers-galaxies/data.js` | 8,283 | `a13015fd44ee800b438fa9b839cbbc0f04cf9160ae594de8e3f1a2b54cc281fa` |
+| `peers-galaxies/scene.js` | 40,030 | `f4aac838f20c0c93248952186f6ffd66c75bf9068628dd1f647f8f928082a3b3` |
+| `peers-galaxies/peers-galaxies.html` | 61,956 | `3b5e1eb78206641a9a4647c34f2a6f04607c5b39d789c3af7eaeae8dab840e52` |
