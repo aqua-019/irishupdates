@@ -30,13 +30,13 @@ Three mockups for the small release after V7, approved by Aqua on 28 Dec 2026, f
 
 - `home-code/`: the card of the code on Home, in the place of the column "Codebase". Two pictures: beside "Community" at 1,440 px, and on a phone.
 - `fee-storm/`: the storm behind the ribbon of the mempool. `desktop.jpg` shows it in the real page with the pool at 17, 43, 111 and 390 % of one block, and the moment of a new block; `phone.jpg` at 390 px. `storm.js` is the storm, `ribbon.css` what changes in the ribbon's sheet, and `node build.mjs` puts them into the page.
-- `peers-galaxies/`: Peers as nine galaxies. `scene.js` draws, `data.js` has the words and the address of every planet, `page.html` and `page.js` are the frame, the names and the hands, and `node build.mjs` puts them into the page. Four pictures: all nine, one galaxy, one planet, a phone.
+- `peers-galaxies/`: Peers as nine galaxies. `scene.js` draws, `data.js` has the words and the address of every planet, `page.html` and `page.js` are the frame, the names and the hands, and `node build.mjs` puts them into the page. Four pictures: all nine, one galaxy, one planet, a phone. `card-peers.jpg` (1,200 by 630), `nx-peers.webp` (1,384 by 300) and `th-peers.webp` (186 by 132) take the place of the site's `cards/peers.jpg`, `nav/nx-peers.webp` and `nav/th-peers.webp`.
 
 | File | Bytes | SHA-256 |
 |---|---|---|
 | `home-code/home-code.html` | 22,486 | `a966b7e9533f29d40a31287f0eddd017e925cfabe58c515e51e118d00c03cb76` |
-| `fee-storm/storm.js` | 19,017 | `c3922460d8dac4dbd35bbbb88316add6a22f8b0d726bc277f19e8ff6cf1efff7` |
-| `fee-storm/fee-storm.html` | 27,177 | `c61f1e5c5b8c2145ef0fdfc8183b81b8df112d50c79908e1d9b7f5f3c5b52fb4` |
+| `fee-storm/storm.js` | 21,316 | `dab2dea9e07cec35dfbe91ff847cee58848c406cee6443102f78298a3866a112` |
+| `fee-storm/fee-storm.html` | 29,476 | `254c4da50b1dbce02bf668dc3fadf1caa568bb59ae0a331811637ac651c7ed2d` |
 | `peers-galaxies/data.js` | 8,283 | `a13015fd44ee800b438fa9b839cbbc0f04cf9160ae594de8e3f1a2b54cc281fa` |
 | `peers-galaxies/scene.js` | 40,030 | `f4aac838f20c0c93248952186f6ffd66c75bf9068628dd1f647f8f928082a3b3` |
 | `peers-galaxies/peers-galaxies.html` | 61,956 | `3b5e1eb78206641a9a4647c34f2a6f04607c5b39d789c3af7eaeae8dab840e52` |

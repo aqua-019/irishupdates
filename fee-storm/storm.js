@@ -174,6 +174,9 @@ const ROUND = 30;
 /** How bright it may get behind small words and behind the numbers. With the page's colours that is 4.5 to 1 or more,
     whatever the storm does. And how softly the limit ends, px. */
 const LIMIT = { words: 0.3, numbers: 0.2 }, SOFT = 12;
+/** The wind is worked out at the corners of a net, px from one to the next, and in between it is what lies between them. So a storm of
+    9,000 streaks costs little more than a calm. */
+const NET = 6, FROM = -72;
 /** The arc of a new block: how fast it goes, and how it bends. */
 const SWEEP = 820, bend = (y, h) => 70 * Math.cos((y / h - 0.5) * 2.6);
 
@@ -190,6 +193,48 @@ function storm(canvas, { most = MOST, random = Math.random } = {}) {
     const long = 330 * 0.78 ** i, way = (random() - 0.5) * 2.4;
     return { x: (TAU / long) * Math.cos(way), y: (TAU / long) * Math.sin(way), high: (long / TAU) * (i < 2 ? 0.55 : i < 6 ? 0.42 : 0.26), turn: (random() - 0.5) * (0.5 + i * 0.16), from: random() * TAU, now: 0 };
   });
+
+  /* The net: across, down, and at each corner which way the wind goes, px a second, and its sine and cosine tables. */
+  let across = 0, down = 0, vxs, vys, side;
+  const net = () => {
+    across = Math.ceil((W + 40 - FROM) / NET) + 2; down = Math.ceil(H / NET) + 2;
+    vxs = new Float32Array(across * down); vys = new Float32Array(across * down);
+    side = waves.map((v) => ({ s: Float32Array.from({ length: down }, (_, j) => Math.sin(v.y * j * NET)), c: Float32Array.from({ length: down }, (_, j) => Math.cos(v.y * j * NET)) }));
+  };
+  const sums = { s: new Float32Array(0), a: new Float32Array(0), b: new Float32Array(0) };
+  function blow(w) {
+    if (sums.s.length !== vxs.length) for (const k in sums) sums[k] = new Float32Array(vxs.length);
+    const { s, a, b } = sums;
+    s.fill(0); a.fill(0); b.fill(0);
+    waves.forEach((v, k) => {
+      const { s: sj, c: cj } = side[k], ka = v.x * v.high * w.swirl, kb = v.y * v.high * w.swirl, ks = v.high * w.swirl;
+      for (let i = 0; i < across; i++) {
+        const q = v.x * (FROM + i * NET) + v.now, S = Math.sin(q), C = Math.cos(q);
+        for (let j = 0, at = i; j < down; j++, at += across) { const sin = S * cj[j] + C * sj[j], cos = C * cj[j] - S * sj[j]; s[at] += ks * sin; a[at] += ka * cos; b[at] += kb * cos; }
+      }
+    });
+    for (let j = 0, at = 0; j < down; j++) {
+      // along the edges it blows straight
+      const y = j * NET, e0 = between(y / 20, 0, 1), e1 = between((H - y) / 20, 0, 1), edge = e0 * e1, slope = (y < 20 ? 1 / 20 : 0) * e1 - (H - y < 20 ? 1 / 20 : 0) * e0;
+      for (let i = 0; i < across; i++, at++) {
+        const x = FROM + i * NET, here = w.wind * y + s[at] * edge;
+        let gx = a[at] * edge, gy = w.wind + b[at] * edge + s[at] * slope;
+        for (const o of numbers) {
+          const dx = Math.abs(x - o.x) - o.w, dy = Math.abs(y - o.y) - o.h;
+          if (dx > ROUND || dy > ROUND) continue;
+          const ox = Math.max(dx, 0), oy = Math.max(dy, 0), far = Math.hypot(ox, oy);
+          if (far < 0.5) gx = gy = 0;
+          else if (far < ROUND) { // the nearer to a number, the more of the stream is that of the number itself: no streak crosses it
+            const q = far / ROUND, r = q * q * (3 - 2 * q), R = (6 * q * (1 - q)) / ROUND, z = here - o.stream;
+            gx = r * gx + ((z * R * ox) / far) * Math.sign(x - o.x);
+            gy = r * gy + ((z * R * oy) / far) * Math.sign(y - o.y);
+          }
+        }
+        vxs[at] = gy; vys[at] = -gx;
+      }
+    }
+  }
+  const inNumber = (x, y) => { for (const o of numbers) if (Math.abs(x - o.x) < o.w && Math.abs(y - o.y) < o.h) return true; return false; };
 
   let t = 0, W = 0, H = 0, room = N;
   /** Where the big numbers stand: middle and half sizes. */
@@ -216,6 +261,7 @@ function storm(canvas, { most = MOST, random = Math.random } = {}) {
     inkNow += (w.light - inkNow) * Math.min(1, dt * (w.light > inkNow ? 0.7 : 5));
     for (const v of waves) v.now = v.from + t * (v.turn * (1 + 2 * w.storm) - v.x * w.wind * 0.72);
     for (const o of numbers) o.stream = w.wind * o.y + stream(o.x, o.y, w.swirl);
+    if (n) blow(w);
 
     /* in a strong storm a part of it lights up now and then, softly */
     if (w.storm > 0.55 && !flash && random() < dt * 0.42 * w.storm) flash = { x: W * (0.08 + 0.84 * random()), y: H * random(), t: 0 };
@@ -223,34 +269,23 @@ function storm(canvas, { most = MOST, random = Math.random } = {}) {
     const flashing = flash ? Math.exp(-flash.t * 8) * (random() * 0.5 + 0.6) : 0;
 
     let nl = 0;
-    const line = (x0, y0, x1, y1, r, g, b) => { lines.set([x0, y0, r, g, b, 1, x1, y1, r, g, b, 1], nl * 6); nl += 2; };
+    const line = (x0, y0, x1, y1, r, g, b) => {
+      let o = nl * 6; nl += 2;
+      lines[o++] = x0; lines[o++] = y0; lines[o++] = r; lines[o++] = g; lines[o++] = b; lines[o++] = 1;
+      lines[o++] = x1; lines[o++] = y1; lines[o++] = r; lines[o++] = g; lines[o++] = b; lines[o] = 1;
+    };
+    const sweeping = front > -1e3;
     for (let i = 0; i < n; i++) {
       age[i] += dt;
       if (age[i] > life[i] || X[i] > W + 30 || X[i] < -60) born(i, age[i] > life[i]);
       const x = X[i], y = Y[i];
-      let s = 0, a = 0, b = 0;
-      for (const v of waves) { const q = v.x * x + v.y * y + v.now, c = v.high * Math.cos(q) * w.swirl; s += v.high * Math.sin(q); a += v.x * c; b += v.y * c; }
-      s *= w.swirl;
-      // along the edges it blows straight
-      const e0 = Math.min(1, y / 20), e1 = Math.min(1, (H - y) / 20), edge = e0 * e1;
-      b = b * edge + s * ((y < 20 ? 1 / 20 : 0) * e1 - (H - y < 20 ? 1 / 20 : 0) * e0); a *= edge;
-      const here = w.wind * y + s * edge;
-      let gx = a, gy = w.wind + b, inside = false;
-      for (const o of numbers) {
-        const dx = Math.abs(x - o.x) - o.w, dy = Math.abs(y - o.y) - o.h;
-        if (dx > ROUND || dy > ROUND) continue;
-        const ox = Math.max(dx, 0), oy = Math.max(dy, 0), far = Math.hypot(ox, oy);
-        if (far < 0.5) { inside = true; break; }
-        if (far < ROUND) { // the nearer to a number, the more of the stream is that of the number itself: no streak crosses it
-          const q = far / ROUND, r = q * q * (3 - 2 * q), R = (6 * q * (1 - q)) / ROUND, z = here - o.stream;
-          gx = r * gx + ((z * R * ox) / far) * Math.sign(x - o.x);
-          gy = r * gy + ((z * R * oy) / far) * Math.sign(y - o.y);
-        }
-      }
-      if (inside) { age[i] = 1e3; continue; }
-      const past = x - front - bend(y, H), near = Math.exp(-((past / 38) ** 2));
-      const vx = gy * pace[i] + near * 230, vy = -gx * pace[i];
-      if (front > -1e3 && past < -20 && age[i] < life[i] - 0.35 && random() < dt * 12) age[i] = life[i] - 0.35; // behind the arc they go out
+      if (inNumber(x, y)) { age[i] = 1e3; continue; }
+      const u = (x - FROM) / NET, v = y / NET, l = u | 0, k = v | 0, fu = u - l, fv = v - k, at = k * across + l;
+      const c00 = (1 - fu) * (1 - fv), c10 = fu * (1 - fv), c01 = (1 - fu) * fv, c11 = fu * fv;
+      const past = sweeping ? x - front - bend(y, H) : 0, near = sweeping ? Math.exp(-((past / 38) ** 2)) : 0;
+      const vx = (vxs[at] * c00 + vxs[at + 1] * c10 + vxs[at + across] * c01 + vxs[at + across + 1] * c11) * pace[i] + near * 230;
+      const vy = (vys[at] * c00 + vys[at + 1] * c10 + vys[at + across] * c01 + vys[at + across + 1] * c11) * pace[i];
+      if (sweeping && past < -20 && age[i] < life[i] - 0.35 && random() < dt * 12) age[i] = life[i] - 0.35; // behind the arc they go out
       const nx = x + vx * dt, ny = between(y + vy * dt, 1, H - 1), fast = Math.hypot(vx, vy);
       const lit = flashing ? flashing * Math.exp(-((x - flash.x) ** 2 + ((y - flash.y) * 1.7) ** 2) / 9000) * 7 : 0;
       const ink = Math.min(1, age[i] * 2.2) * Math.min(1, (life[i] - age[i]) * 2.5) * inkNow * dim(y)
@@ -277,7 +312,7 @@ function storm(canvas, { most = MOST, random = Math.random } = {}) {
     });
 
     /* a new block: the arc */
-    if (front > -1e3) {
+    if (sweeping) {
       for (let y = 2; y < H; y += 3.2) { const k = 0.2 * Math.sin((Math.PI * y) / H) * dim(y); dot(front + bend(y, H), y, k, 0.42 * k, 0.1 * k, 16); }
       front += dt * SWEEP;
       if (front > W + 400) front = -1e4;
@@ -290,7 +325,7 @@ function storm(canvas, { most = MOST, random = Math.random } = {}) {
     room(big, small) {
       numbers = big.map((o) => ({ ...o, stream: 0 }));
       if (canvas.clientWidth !== W || canvas.clientHeight !== H) {
-        light.size(); W = light.w; H = light.h; room = Math.min(N, Math.round((DENSE * W * H) / 1000));
+        light.size(); W = light.w; H = light.h; net(); room = Math.min(N, Math.round((DENSE * W * H) / 1000));
         for (let i = 0; i < N; i++) { born(i, true); age[i] = random() * life[i]; }
       }
       light.limit([...small.map((o) => ({ ...o, most: LIMIT.words })), ...big.map((o) => ({ ...o, most: LIMIT.numbers }))]);
