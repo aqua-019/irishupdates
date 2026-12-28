@@ -11168,7 +11168,7 @@ zOB-o)H;GB2wK@pfx3BdC@*T?`#|$t-Hj7YUANKmgXlVk$YtGGo))*p@IeFF4hd`RQ
 yOHF{S(<H7PNz2c$lpA0UWxUh2D8(z+kfZ$EmM5YsbwzQ@CnOU$L)?h~00000^+eDB
 
 diff --git a/app/verify-p-peers.mjs b/app/verify-p-peers.mjs
-index 79b812f37bcaf4a3b75dedf9858bfd4402620304..0fddba04f3de45cb54b471d1df8e056f0554641d 100644
+index 79b812f37bcaf4a3b75dedf9858bfd4402620304..e4b4294b169fbb26501e2f525954037dbdb3170a 100644
 --- a/app/verify-p-peers.mjs
 +++ b/app/verify-p-peers.mjs
 @@ -1,18 +1,18 @@
@@ -11308,7 +11308,7 @@ index 79b812f37bcaf4a3b75dedf9858bfd4402620304..0fddba04f3de45cb54b471d1df8e056f
    await phone.context().close();
    await cold.goto(`${BASE}${PEERS}?p=nobody`, { waitUntil: 'load' });
    await mine(cold);
-@@ -165,7 +169,7 @@ try {
+@@ -165,11 +169,12 @@ try {
    await cold.goto(BASE + PEERS, { waitUntil: 'load' });
    await mine(cold);
    const trail = [await step(light(cold, 'xmrhub').click(), 'xmrhub'), await step(light(cold, 'mac').click(), 'mac'), await step(cold.goBack(), 'xmrhub'), await step(cold.goBack(), ''), await step(cold.goForward(), 'xmrhub')];
@@ -11317,7 +11317,13 @@ index 79b812f37bcaf4a3b75dedf9858bfd4402620304..0fddba04f3de45cb54b471d1df8e056f
    await cold.goto(`${BASE}${PEERS}?p=superbrain`, { waitUntil: 'load' });
    await mine(cold);
    const apps = cold.locator(`${PAGE} li[data-peer="superbrain"] .src a`).last();
-@@ -177,7 +181,7 @@ try {
+-  // the site keeps a place once a frame has shown it, and no reader scrolls and clicks within one
++  // in the first tenth of a second the site takes no scrolling for the reader's own. After that it keeps a place once a frame has shown it
++  await settled(cold);
+   await apps.scrollIntoViewIfNeeded();
+   await settled(cold);
+   await apps.click();
+@@ -177,7 +182,7 @@ try {
    const again = await step(cold.goBack(), 'superbrain');
    await settled(cold);
    const lands = await apps.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight ? 'in view' : `at ${Math.round(r.top)} px`; });
@@ -11326,7 +11332,7 @@ index 79b812f37bcaf4a3b75dedf9858bfd4402620304..0fddba04f3de45cb54b471d1df8e056f
    const palette = () => cold.locator('[role="dialog"]').count(), layers = [];
    await cold.keyboard.press('Control+k');
    await cold.waitForSelector('[role="dialog"]', { timeout: 5000 }).catch(() => {});
-@@ -191,7 +195,7 @@ try {
+@@ -191,7 +196,7 @@ try {
    R.ok(layers.join() === '1,superbrain,0,superbrain,', 'the command palette opens over a panel, the first Escape closes it alone, and the second one the panel', layers.join());
    await cold.context().close();
  
@@ -11335,7 +11341,7 @@ index 79b812f37bcaf4a3b75dedf9858bfd4402620304..0fddba04f3de45cb54b471d1df8e056f
    const windows = await Promise.all([[1440, 900], [1760, 990], [1440, 1080], [1440, 1400], [1280, 1024], [1024, 768], [1000, 1300]].map(async ([width, height]) => {
      const p = await open({ width, height }), dry = await open({ width, height, javaScriptEnabled: false });
      const spots = (q) => q.$$eval(`${PAGE} [data-light]`, (els) => els.map((e) => { const s = e.closest('.tags').getBoundingClientRect(), m = new DOMMatrixReadOnly(getComputedStyle(e).transform); return [m.e, m.f, s.width, s.height]; }));
-@@ -202,41 +206,70 @@ try {
+@@ -202,41 +207,70 @@ try {
    }));
    for (const [says, ok, clash] of windows) R.ok(ok, says, clash.join('\n'));
  
