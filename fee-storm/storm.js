@@ -44,7 +44,7 @@ function weather(full, fee, air) {
 function glow(canvas, { ground, bloom, exposure }) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
   if (!gl) return null;
-  const deep = !!gl.getExtension("EXT_color_buffer_float");
+  let deep = !!gl.getExtension("EXT_color_buffer_float") || !!gl.getExtension("EXT_color_buffer_half_float"); // an iPhone can have the second alone
 
   const program = (vertex, fragment) => {
     const p = gl.createProgram(), at = {};
@@ -85,6 +85,7 @@ function glow(canvas, { ground, bloom, exposure }) {
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    if (deep && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { deep = false; gl.deleteTexture(t); gl.deleteFramebuffer(f); return target(w, h); }
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     return { t, f, w, h };
   };
@@ -115,7 +116,7 @@ function glow(canvas, { ground, bloom, exposure }) {
   const marks = program(
     `layout(location=0) in vec2 at; layout(location=1) in vec4 ink; uniform vec2 S; uniform float D; out vec3 c;
      void main(){ c = ink.rgb; gl_Position = vec4(at.x / S.x * 2. - 1., 1. - at.y / S.y * 2., 0, 1); gl_PointSize = ink.a * D; }`,
-    `in vec3 c; out vec4 o; uniform float R; void main(){ float r = length(gl_PointCoord - .5) * 2.; o = vec4(c * (R > .5 ? exp(-r * r * 3.5) : 1.), 1); }`);
+    `in vec3 c; out vec4 o; uniform float R, D; void main(){ float r = length(gl_PointCoord - .5) * 2.; o = vec4(c * (R > .5 ? exp(-r * r * 3.5) : D), 1); }`); // a line is one pixel of the screen wide: the finer the screen, the brighter, so that a storm is as bright on each
   const buffer = gl.createBuffer(), array = gl.createVertexArray();
   gl.bindVertexArray(array); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
