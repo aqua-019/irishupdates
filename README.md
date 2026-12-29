@@ -29,7 +29,7 @@ This branch has nothing to do with the facts on `main`. It can go once the pages
 Three mockups for the small release after V7, approved by Aqua on 28 Dec 2026, for -86 and -87. Each is one page that opens by itself and asks no other server for anything.
 
 - `home-code/`: the card of the code on Home, in the place of the column "Codebase". Two pictures: beside "Community" at 1,440 px, and on a phone.
-- `fee-storm/`: the storm behind the ribbon of the mempool. `desktop.jpg` shows it in the real page with the pool at 17, 43, 111 and 390 % of one block, and the moment of a new block; `phone.jpg` at 390 px. `storm.js` is the storm, `ribbon.css` what changes in the ribbon's sheet, and `node build.mjs` puts them into the page. `r2.patch` is what brings the card, the storm and some small repairs into the site's code, tested on its commit 49341e54.
+- `fee-storm/`: the storm behind the ribbon of the mempool. `desktop.jpg` shows it in the real page with the pool at 17, 43, 111 and 390 % of one block, and the moment of a new block; `phone.jpg` at 390 px. `storm.js` is the storm, `ribbon.css` what changes in the ribbon's sheet, and `node build.mjs` puts them into the page. `r2.patch` is what brings the card, the storm and some small repairs into the site's code, tested on its commit 49341e54. `r4.patch` is another change to the same page: a transaction that is looked up opens and is tracked by itself, and has the word TRACKED wherever it is on show. `tracked-pending.jpg` and `tracked-mined.jpg` show it, with made-up data.
 - `peers-galaxies/`: Peers as nine galaxies. `scene.js` draws, `data.js` has the words and the address of every planet, `page.html` and `page.js` are the frame, the names and the hands, and `node build.mjs` puts them into the page. Four pictures: all nine, one galaxy, one planet, a phone. `card-peers.jpg` (1,200 by 630), `nx-peers.webp` (1,384 by 300) and `th-peers.webp` (186 by 132) take the place of the site's `cards/peers.jpg`, `nav/nx-peers.webp` and `nav/th-peers.webp`. `r3.patch` is the finished change to the site, against its `main` at `49341e54`, for `git apply`.
 
 | File | Bytes | SHA-256 |
@@ -38,6 +38,7 @@ Three mockups for the small release after V7, approved by Aqua on 28 Dec 2026, f
 | `fee-storm/storm.js` | 21,695 | `001bb5830c2c9b57e85a6643f66485e695ca1c724d27b4ee070cab2db79e0c48` |
 | `fee-storm/fee-storm.html` | 29,855 | `4268b95cc98fa2651e7b5863764c6cd4ddb80a60538dca182fd016133c76a85f` |
 | `fee-storm/r2.patch` | 104,266 | `e60fc81af12014181ba4c6f3c519e674cb0f38a8c9fa5b32d2fa47eaeffdf4f8` |
+| `fee-storm/r4.patch` | 64,708 | `2ed06d0cd2d941591337c4483be5000621cb810688ce821a0ebf2b550e7be76b` |
 | `peers-galaxies/data.js` | 8,271 | `8e14b4dee733411a2293de30d9d82f5832bdb13ad8e9e0236ea990e410849b75` |
 | `peers-galaxies/scene.js` | 40,030 | `f4aac838f20c0c93248952186f6ffd66c75bf9068628dd1f647f8f928082a3b3` |
 | `peers-galaxies/peers-galaxies.html` | 61,944 | `9f37bb5cdd249c2f5b8a22109ab9b9df29214fc47e4fec66cf3a8a9f4c2a6026` |
